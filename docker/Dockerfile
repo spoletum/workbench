@@ -10,8 +10,8 @@ LABEL \
 WORKDIR /app
 
 # Copy source code and package files
-COPY app/src ./src
-COPY app/package*.json ./
+COPY example/src ./src
+COPY example/package*.json ./
 
 # Install dependencies
 RUN npm install --omit=dev

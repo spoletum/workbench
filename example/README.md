@@ -14,7 +14,7 @@ A sample Node.js Express application with full observability instrumentation, de
 ## Architecture
 
 ```
-app/
+example/
 ├── package.json           # Dependencies and scripts
 ├── src/
 │   ├── index.js          # Main Express application
@@ -76,15 +76,15 @@ Logs are written to stdout in JSON format and collected by Alloy:
 
 ```bash
 cd docker
-make start              # Start observability stack + app
-make app-logs           # View application logs
-make app-watch          # Start with live reload
+make start              # Start observability stack + example app
+make logs               # View all service logs
+make dev                # Start with live reload (watch mode)
 ```
 
 ### Without Docker (for development)
 
 ```bash
-cd app
+cd example
 
 # Install dependencies
 npm install

@@ -9,7 +9,7 @@
 
 # Documentation
 *.md
-!app/package.json
+!example/package.json
 docs
 
 # Docker
@@ -35,7 +35,7 @@ yarn-error.log*
 config/
 
 # Dependencies (handled by npm install)
-app/node_modules
+example/node_modules
 
 # OS
 .DS_Store

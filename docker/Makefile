@@ -1,16 +1,21 @@
-.PHONY: start stop status logs dev
+.PHONY: start stop status logs dev build
+
+DOCKER := docker compose -f observability.yml -f example.yml
 
 start:
-	docker compose -f observability.yml -f example.yml up -d
+	$(DOCKER) up -d
 
 stop:
-	docker compose -f observability.yml -f example.yml down
+	$(DOCKER) down
 
 status:
-	docker compose -f observability.yml -f example.yml ps
+	$(DOCKER) ps
 
 logs:
-	docker compose -f observability.yml -f example.yml logs -f
+	$(DOCKER) logs -f
+
+build:
+	$(DOCKER) build
 
 dev:
-	docker compose -f observability.yml -f example.yml up --build --watch
+	$(DOCKER) up --build --watch

@@ -57,7 +57,7 @@ The example app demonstrates:
 - Health check endpoints for container orchestration
 - Manual span creation and error tracking
 
-See [app/README.md](app/README.md) for detailed documentation and API endpoints.
+See [example/README.md](example/README.md) for detailed documentation and API endpoints.
 
 All services are connected via the `observability` Docker network and pre-configured to work together.
 
@@ -67,7 +67,7 @@ All services are connected via the `observability` Docker network and pre-config
 workbench/
 ├── README.md                    # This file
 ├── LICENSE                      # Apache License 2.0
-├── app/                         # Example Express.js application
+├── example/                     # Example Express.js application
 │   ├── README.md               # Application documentation
 │   ├── package.json            # Node.js dependencies
 │   └── src/                    # Application source code
@@ -107,20 +107,25 @@ cd docker
 make start
 ```
 
-### Start Only Observability Stack
+### Start with Live Reload
 
 ```bash
 cd docker
-make obs-start
+make dev                # Start with --watch mode for automatic rebuilds
+```
+
+### Build Services
+
+```bash
+cd docker
+make build              # Build all services
 ```
 
 ### View Logs
 
 ```bash
 cd docker
-make logs              # All services
-make obs-logs          # Observability stack only
-make app-logs          # Application stack only
+make logs               # View all service logs (follows)
 ```
 
 ### Stop Everything
@@ -135,14 +140,6 @@ make stop
 ```bash
 cd docker
 make status
-```
-
-### Clean Up
-
-```bash
-cd docker
-make clean      # Stop and remove containers
-make teardown   # Stop, remove containers and volumes
 ```
 
 ## Using with Your Application
@@ -212,7 +209,7 @@ Explore these correlations in Grafana Explore: http://localhost:3000/explore
 
 Each component has detailed documentation:
 
-- [Example Application](app/README.md) - Express.js app with OpenTelemetry, API endpoints, and testing guide
+- [Example Application](example/README.md) - Express.js app with OpenTelemetry, API endpoints, and testing guide
 - [Docker Setup](docker/README.md) - Docker Compose files and Makefile commands
 - [Configuration Guide](config/README.md) - Overview of all configuration files
 - [Alloy (Log Collection)](config/alloy/README.md) - How logs are collected from containers

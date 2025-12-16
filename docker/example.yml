@@ -47,11 +47,11 @@ services:
       start_period: 10s
     develop:
       watch:
-        - path: app/src/**/*.js
+        - path: example/src/**/*.js
           action: rebuild
-        - path: app/package.json
+        - path: example/package.json
           action: rebuild
-        - path: app/package-lock.json
+        - path: example/package-lock.json
           action: rebuild
 
 networks:

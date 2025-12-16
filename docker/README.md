@@ -14,8 +14,11 @@ This directory contains Docker-related files for the project.
 ```bash
 cd docker
 
-# Start everything (one command)
+# Start everything
 make start
+
+# Start with live reload (watch mode)
+make dev
 
 # View logs
 make logs
@@ -23,8 +26,11 @@ make logs
 # Stop everything
 make stop
 
-# See all available commands
-make help
+# Check service status
+make status
+
+# Build services
+make build
 ```
 
 ## Observability Stack
@@ -43,9 +49,12 @@ The `observability.yml` file defines a complete observability platform with:
 **Using Make (recommended):**
 ```bash
 cd docker
-make obs-start      # Start observability stack
-make obs-logs       # View logs
-make obs-stop       # Stop stack
+make start          # Start observability stack + example app
+make dev            # Start with live reload (watch mode)
+make logs           # View logs
+make status         # Check service status
+make stop           # Stop stack
+make build          # Build services
 ```
 
 **Using Docker Compose directly:**
@@ -53,14 +62,14 @@ make obs-stop       # Stop stack
 # One-time setup: Create the shared network
 docker network create observability
 
-# Start the observability stack
-docker compose -f docker/observability.yml up -d
+# Start the observability stack and example app
+docker compose -f observability.yml -f example.yml up -d
 
 # View logs
-docker compose -f docker/observability.yml logs -f
+docker compose -f observability.yml -f example.yml logs -f
 
-# Stop the stack
-docker compose -f docker/observability.yml down
+# Stop everything
+docker compose -f observability.yml -f example.yml down
 ```
 
 ### Accessing Services
