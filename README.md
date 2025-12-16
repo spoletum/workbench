@@ -18,7 +18,7 @@ Perfect for developers who want to instrument their applications with observabil
 
 ```bash
 # Clone this repository
-git clone <repository-url>
+git clone https://github.com/spoletum/workbench.git
 cd workbench
 
 # Start the observability stack
