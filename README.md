@@ -45,10 +45,19 @@ That's it! You now have a complete observability stack running.
 - **Alloy** (port 12345) - Modern observability agent for log collection
 - **Redis Exporter** (port 9121) - Example metrics exporter
 
-### Infrastructure Services ([docker/nelcaso.yml](docker/nelcaso.yml))
+### Example Application ([docker/example.yml](docker/example.yml))
 
-- **Redis** (port 6379) - Example data store
-- **App** (port 8080) - Example application (template)
+- **Redis** (port 6379) - Example data store with metrics exporter
+- **App** (port 8080) - Express.js application with OpenTelemetry instrumentation
+
+The example app demonstrates:
+- Distributed tracing with OpenTelemetry (sends traces to Tempo)
+- Structured JSON logging for Loki (collected by Alloy)
+- Redis integration with automatic tracing
+- Health check endpoints for container orchestration
+- Manual span creation and error tracking
+
+See [app/README.md](app/README.md) for detailed documentation and API endpoints.
 
 All services are connected via the `observability` Docker network and pre-configured to work together.
 
@@ -57,12 +66,19 @@ All services are connected via the `observability` Docker network and pre-config
 ```
 workbench/
 ├── README.md                    # This file
+├── LICENSE                      # Apache License 2.0
+├── app/                         # Example Express.js application
+│   ├── README.md               # Application documentation
+│   ├── package.json            # Node.js dependencies
+│   └── src/                    # Application source code
+│       ├── index.js            # Main Express server
+│       └── tracing.js          # OpenTelemetry configuration
 ├── docker/                      # Docker Compose files and build configs
 │   ├── README.md               # Docker setup documentation
 │   ├── Makefile                # Convenience commands
-│   ├── Dockerfile              # Multi-stage Go application template
+│   ├── Dockerfile              # Multi-stage Node.js application build
 │   ├── observability.yml       # Observability stack (Grafana, Loki, Tempo, Prometheus)
-│   └── nelcaso.yml            # Example application services
+│   └── example.yml            # Example application services
 └── config/                      # Configuration files for all services
     ├── README.md               # Configuration overview
     ├── alloy/                  # Alloy log collection pipeline
@@ -196,6 +212,7 @@ Explore these correlations in Grafana Explore: http://localhost:3000/explore
 
 Each component has detailed documentation:
 
+- [Example Application](app/README.md) - Express.js app with OpenTelemetry, API endpoints, and testing guide
 - [Docker Setup](docker/README.md) - Docker Compose files and Makefile commands
 - [Configuration Guide](config/README.md) - Overview of all configuration files
 - [Alloy (Log Collection)](config/alloy/README.md) - How logs are collected from containers

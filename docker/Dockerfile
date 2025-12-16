@@ -1,57 +1,41 @@
 # Build stage
-FROM golang:1.25-alpine AS builder
-
-# Install build dependencies
-RUN apk add --no-cache ca-certificates tzdata
-
-# Set working directory
-WORKDIR /build
-
-# Copy go mod files and download dependencies
-COPY go.mod go.sum ./
-RUN go mod download && go mod verify
-
-# Copy source code
-COPY cmd/ ./cmd/
-COPY internal/ ./internal/
-
-# Build the application
-# - CGO_ENABLED=0: Build a statically-linked binary
-# - -ldflags='-w -s': Strip debug information to reduce binary size
-# - -trimpath: Remove file system paths from the binary
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
-    -ldflags='-w -s -extldflags "-static"' \
-    -trimpath \
-    -o app \
-    ./cmd/app.go
-
-# Runtime stage
-FROM scratch
+FROM node:22-alpine
 
 LABEL \
-    org.opencontainers.image.title="app" \
-    org.opencontainers.image.description="Example Application" \
-    org.opencontainers.image.version="0.1.0"
+    org.opencontainers.image.title="workbench-example-app" \
+    org.opencontainers.image.description="Example Express Application with OpenTelemetry" \
+    org.opencontainers.image.version="1.0.0"
 
-# Copy timezone data and CA certificates from builder
-COPY --from=builder /usr/share/zoneinfo /usr/share/zoneinfo
-COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+# Set working directory
+WORKDIR /app
 
-# Create non-root user files
-COPY --from=builder /etc/passwd /etc/passwd
-COPY --from=builder /etc/group /etc/group
+# Copy source code and package files
+COPY app/src ./src
+COPY app/package*.json ./
 
-# Copy the binary
-COPY --from=builder /build/app /app
+# Install dependencies
+RUN npm install --omit=dev
 
-# Use non-root user (nobody)
-USER 65534:65534
+# Install dumb-init for proper signal handling and wget for healthchecks
+RUN apk add --no-cache dumb-init wget
+
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001 && \
+    chown -R nodejs:nodejs /app
+
+# Use non-root nodejs user
+USER nodejs
 
 # Expose the application port
 EXPOSE 8080
 
-# Set the entrypoint
-ENTRYPOINT ["/app"]
+# Set environment variables
+ENV NODE_ENV=production \
+    PORT=8080
 
-# Default command arguments
-CMD ["--bind", ":8080", "--log-level", "info"]
+# Use dumb-init to handle signals properly
+ENTRYPOINT ["dumb-init", "--"]
+
+# Start the application with tracing enabled
+CMD ["node", "-r", "./src/tracing.js", "src/index.js"]

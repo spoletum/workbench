@@ -4,9 +4,9 @@ This directory contains Docker-related files for the project.
 
 ## Files
 
-- **`Dockerfile`** - Multi-stage build template for Go applications
+- **`Dockerfile`** - Multi-stage build for Node.js Express application
 - **`observability.yml`** - Reusable observability infrastructure compose file
-- **`nelcaso.yml`** - Example application services (Redis, app)
+- **`example.yml`** - Example application services (Express.js app with Redis)
 - **`Makefile`** - Convenience commands for managing Docker stacks
 
 ## Quick Start
