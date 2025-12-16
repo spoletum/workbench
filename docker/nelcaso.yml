@@ -1,0 +1,54 @@
+services:
+  # Redis - single instance for development
+  redis:
+    image: redis:7.4-alpine
+    container_name: redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    labels:
+      logging: "alloy"
+      service: "redis"
+    networks: [observability]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: app
+    command: ["--otel-endpoint", "tempo:4317", "--log-level", "debug"]
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+    labels:
+      logging: "alloy"
+      service: "app"
+    networks: [observability]
+    develop:
+      watch:
+        - path: cmd/app.go
+          action: rebuild
+        - path: internal/**/*
+          action: rebuild
+        - path: pkg/**/*
+          action: rebuild
+        - path: go.mod
+          action: rebuild
+        - path: go.sum
+          action: rebuild
+
+networks:
+  observability:
+    external: true
+
+volumes:
+  redis-data:

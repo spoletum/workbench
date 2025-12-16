@@ -1,0 +1,54 @@
+// Alloy configuration for log collection
+// Replaces Promtail for Docker log scraping and forwarding to Loki
+
+// Discover Docker containers
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+}
+
+// Filter and relabel discovered containers
+discovery.relabel "docker_logs" {
+  targets = discovery.docker.containers.targets
+
+  // Only scrape containers with the logging=alloy label
+  rule {
+    source_labels = ["__meta_docker_container_label_logging"]
+    regex = "alloy"
+    action = "keep"
+  }
+
+  // Set job label from service label
+  rule {
+    source_labels = ["__meta_docker_container_label_service"]
+    target_label = "job"
+  }
+
+  // Set container name
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex = "/(.*)"
+    target_label = "container"
+  }
+
+  // Set container ID
+  rule {
+    source_labels = ["__meta_docker_container_id"]
+    target_label = "container_id"
+  }
+}
+
+// Scrape logs from Docker containers
+loki.source.docker "docker_logs" {
+  host = "unix:///var/run/docker.sock"
+  targets = discovery.relabel.docker_logs.output
+  forward_to = [loki.write.endpoint.receiver]
+  relabel_rules = discovery.relabel.docker_logs.rules
+}
+
+// Write logs to Loki
+loki.write "endpoint" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
