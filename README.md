@@ -43,11 +43,11 @@ That's it! You now have a complete observability stack running.
 - **Loki** (port 3100) - Log aggregation and querying
 - **Tempo** (port 4317, 3200) - Distributed tracing backend
 - **Alloy** (port 12345) - Modern observability agent for log collection
-- **Redis Exporter** (port 9121) - Example metrics exporter
 
 ### Example Application ([docker/example.yml](docker/example.yml))
 
-- **Redis** (port 6379) - Example data store with metrics exporter
+- **Redis** (port 6379) - Example data store
+- **Redis Exporter** (port 9121) - Metrics exporter for Redis
 - **App** (port 8080) - Express.js application with OpenTelemetry instrumentation
 
 The example app demonstrates:

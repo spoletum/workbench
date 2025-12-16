@@ -19,6 +19,23 @@ services:
       timeout: 5s
       retries: 5
 
+  # Redis Exporter for Prometheus metrics
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.68.0-alpine
+    container_name: redis-exporter
+    restart: unless-stopped
+    environment:
+      - REDIS_ADDR=redis://redis:6379
+    ports:
+      - "9121:9121"
+    depends_on:
+      redis:
+        condition: service_healthy
+    labels:
+      logging: "alloy"
+      service: "redis-exporter"
+    networks: [observability]
+
   app:
     build:
       context: ..

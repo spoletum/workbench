@@ -42,7 +42,6 @@ The `observability.yml` file defines a complete observability platform with:
 - **Tempo** (ports 4317, 3200) - Distributed tracing
 - **Prometheus** (port 9090) - Metrics collection
 - **Grafana** (port 3000) - Unified visualization dashboard
-- **Redis Exporter** (port 9121) - Redis metrics for Prometheus
 
 ### Running the Observability Stack
 
@@ -80,6 +79,21 @@ Once running, you can access:
 - **Prometheus**: http://localhost:9090
 - **Loki**: http://localhost:3100
 - **Tempo**: http://localhost:3200
+
+## Example Application
+
+The `example.yml` file defines example services that demonstrate how to integrate with the observability stack:
+
+- **Redis** (port 6379) - Example data store
+- **Redis Exporter** (port 9121) - Metrics exporter for Redis
+- **App** (port 8080) - Express.js application with OpenTelemetry instrumentation
+
+The example application shows:
+- How to connect services to the observability network
+- Distributed tracing with OpenTelemetry (sends traces to Tempo)
+- Structured JSON logging for Loki (collected by Alloy)
+- Redis integration with automatic tracing
+- Prometheus metrics collection from Redis
 
 ## Reusability
 
