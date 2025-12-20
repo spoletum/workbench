@@ -1,0 +1,108 @@
+services:
+  # Service A - Frontend service that calls Service B
+  service-a:
+    build:
+      context: ../example/dapr
+      dockerfile: Dockerfile
+      args:
+        - SERVICE_PATH=service-a
+    container_name: service-a
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      - LOG_LEVEL=info
+      - OTEL_ENDPOINT=tempo:4317
+      - DAPR_HTTP_PORT=3500
+    ports:
+      - "8080:8080"
+    labels:
+      logging: "alloy"
+      service: "service-a"
+    depends_on:
+      dapr-placement:
+        condition: service_started
+      dapr-redis:
+        condition: service_healthy
+
+  # Dapr sidecar for Service A
+  service-a-dapr:
+    image: daprio/daprd:1.14.4
+    container_name: service-a-dapr
+    restart: unless-stopped
+    network_mode: "service:service-a"
+    command: [
+      "./daprd",
+      "--app-id", "service-a",
+      "--app-port", "8080",
+      "--dapr-http-port", "3500",
+      "--dapr-grpc-port", "50001",
+      "--placement-host-address", "dapr-placement:50006",
+      "--config", "/config/config.yaml",
+      "--components-path", "/components",
+      "--log-level", "info"
+    ]
+    volumes:
+      - ../config/dapr/config.yaml:/config/config.yaml:ro
+      - ../config/dapr:/components:ro
+    depends_on:
+      - service-a
+      - dapr-placement
+      - dapr-redis
+    labels:
+      logging: "alloy"
+      service: "service-a-dapr"
+
+  # Service B - Backend service that processes requests
+  service-b:
+    build:
+      context: ../example/dapr
+      dockerfile: Dockerfile
+      args:
+        - SERVICE_PATH=service-b
+    container_name: service-b
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=8081
+      - LOG_LEVEL=info
+      - OTEL_ENDPOINT=tempo:4317
+      - DAPR_HTTP_PORT=3501
+    ports:
+      - "8081:8081"
+    labels:
+      logging: "alloy"
+      service: "service-b"
+    depends_on:
+      dapr-placement:
+        condition: service_started
+      dapr-redis:
+        condition: service_healthy
+
+  # Dapr sidecar for Service B
+  service-b-dapr:
+    image: daprio/daprd:1.14.4
+    container_name: service-b-dapr
+    restart: unless-stopped
+    network_mode: "service:service-b"
+    command: [
+      "./daprd",
+      "--app-id", "service-b",
+      "--app-port", "8081",
+      "--dapr-http-port", "3501",
+      "--dapr-grpc-port", "50002",
+      "--placement-host-address", "dapr-placement:50006",
+      "--config", "/config/config.yaml",
+      "--components-path", "/components",
+      "--log-level", "info"
+    ]
+    volumes:
+      - ../config/dapr/config.yaml:/config/config.yaml:ro
+      - ../config/dapr:/components:ro
+    depends_on:
+      - service-b
+      - dapr-placement
+      - dapr-redis
+    labels:
+      logging: "alloy"
+      service: "service-b-dapr"

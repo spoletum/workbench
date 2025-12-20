@@ -1,0 +1,29 @@
+{
+  "name": "service-a",
+  "version": "1.0.0",
+  "description": "Service A - Calls Service B via Dapr service invocation",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "keywords": [
+    "dapr",
+    "microservices",
+    "opentelemetry"
+  ],
+  "author": "Workbench Contributors",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "express": "^4.18.2",
+    "pino": "^8.17.2",
+    "pino-http": "^9.0.0",
+    "@opentelemetry/api": "^1.7.0",
+    "@opentelemetry/sdk-node": "^0.45.1",
+    "@opentelemetry/auto-instrumentations-node": "^0.40.3",
+    "@opentelemetry/exporter-trace-otlp-grpc": "^0.45.1",
+    "@opentelemetry/resources": "^1.19.0",
+    "@opentelemetry/semantic-conventions": "^1.19.0",
+    "@dapr/dapr": "^3.4.0"
+  }
+}

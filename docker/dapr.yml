@@ -1,0 +1,50 @@
+services:
+  # Dapr Placement Service
+  dapr-placement:
+    image: daprio/dapr:1.14.4
+    container_name: dapr-placement
+    restart: unless-stopped
+    command: ["./placement", "-port", "50006"]
+    ports:
+      - "50006:50006"
+    labels:
+      logging: "alloy"
+      service: "dapr-placement"
+
+  # Redis for Dapr State Store and Pub/Sub
+  dapr-redis:
+    image: redis:7.4-alpine
+    container_name: dapr-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6380:6379"
+    volumes:
+      - dapr-redis-data:/data
+    labels:
+      logging: "alloy"
+      service: "dapr-redis"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Exporter for Dapr Redis metrics
+  dapr-redis-exporter:
+    image: oliver006/redis_exporter:v1.68.0-alpine
+    container_name: dapr-redis-exporter
+    restart: unless-stopped
+    environment:
+      - REDIS_ADDR=redis://dapr-redis:6379
+    ports:
+      - "9122:9121"
+    depends_on:
+      dapr-redis:
+        condition: service_healthy
+    labels:
+      logging: "alloy"
+      service: "dapr-redis-exporter"
+
+volumes:
+  dapr-redis-data:

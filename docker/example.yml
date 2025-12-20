@@ -12,7 +12,6 @@ services:
     labels:
       logging: "alloy"
       service: "redis"
-    networks: [observability]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -34,7 +33,6 @@ services:
     labels:
       logging: "alloy"
       service: "redis-exporter"
-    networks: [observability]
 
   app:
     build:
@@ -70,10 +68,6 @@ services:
           action: rebuild
         - path: example/package-lock.json
           action: rebuild
-
-networks:
-  observability:
-    external: true
 
 volumes:
   redis-data:
