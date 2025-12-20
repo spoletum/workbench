@@ -1,16 +1,17 @@
 # Dapr Example Application
 
-Two microservices demonstrating Dapr service-to-service invocation with full observability integration.
+Two microservices demonstrating Dapr service-to-service invocation with full observability integration using the official Dapr SDK.
 
 ## Overview
 
 This example shows how to build distributed applications using Dapr with complete telemetry:
 
-- **Service A**: Frontend service that calls Service B via Dapr
+- **Service A**: Frontend service that calls Service B via Dapr SDK
 - **Service B**: Backend service that processes requests
-- **Distributed Tracing**: End-to-end traces in Tempo
-- **Structured Logging**: All logs collected in Loki
-- **Service Invocation**: Using Dapr for resilient communication
+- **Distributed Tracing**: End-to-end traces in Tempo with automatic context propagation
+- **Structured Logging**: All logs collected in Loki via Alloy
+- **Service Invocation**: Using Dapr SDK (`@dapr/dapr`) for resilient communication
+- **Telemetry Integration**: Built-in OpenTelemetry support through Dapr sidecars
 
 ## Architecture
 
@@ -95,35 +96,43 @@ This example shows how to build distributed applications using Dapr with complet
 
 ## Running the Example
 
-### Prerequisites
+### Quick Start
 
-Start the observability and Dapr infrastructure:
+From the `example/dapr` directory:
 
 ```bash
-cd docker
+# Start all services (observability + Dapr + microservices)
+make start
+
+# View logs
+make logs
+
+# Stop everything
+make stop
+```
+
+This automatically runs the consolidated compose configuration that includes:
+- **Observability stack**: Loki, Tempo, Prometheus, Grafana, Alloy
+- **Dapr infrastructure**: Placement service, Redis (state/pubsub)
+- **Microservices**: Service A, Service B with their Dapr sidecars
+
+### Alternative: From docker/ directory
+
+```bash
+cd ../../docker
+
+# Start everything at once
+make dapr-example-start
+
+# Or start infrastructure first, then services
 make dapr-start
-```
+# (services start separately if needed)
 
-This starts:
-- Loki (logs)
-- Tempo (traces)
-- Prometheus (metrics)
-- Grafana (visualization)
-- Alloy (log collection)
-- Dapr Placement service
-- Dapr Redis
+# View logs
+make dapr-example-logs
 
-### Start the Services
-
-```bash
-cd docker
-docker compose -f observability.yml -f dapr.yml -f ../example/dapr/docker-compose.yml up -d
-```
-
-Or use the complete command:
-
-```bash
-docker compose -f observability.yml -f dapr.yml -f ../example/dapr/docker-compose.yml up --build
+# Stop everything
+make dapr-example-stop
 ```
 
 ### Test the Services
@@ -151,12 +160,23 @@ curl -X POST http://localhost:8080/api/process-order \
 
 ## Observability
 
-### View Traces in Grafana
+**Expected Output:**
 
-1. Open Grafana: http://localhost:3000
-2. Navigate to **Explore** → **Tempo**
-3. Search for traces:
-   - Service: `service-a` or `service-b`
+You'll see complete distributed traces showing:
+- Service-to-service invocation through Dapr
+- Automatic trace context propagation
+- HTTP middleware spans
+- Custom business logic spans
+- Timing breakdown of each operation
+
+![Tempo Trace Example](./docs/tempo-trace-example.png)
+
+The trace visualization shows:
+- **service-a**: Receives HTTP request, calls service-b via Dapr SDK
+- **Dapr invocation**: `CallLocal/service-b/api/process` span from Dapr sidecar
+- **service-b**: Processes the request
+- All spans connected with proper parent-child relationships
+- Total request duration and timing breakdown per spanervice-a` or `service-b`
    - Operation: `call-service-b` or `process-request`
 
 You'll see:
@@ -181,22 +201,55 @@ You'll see:
    {service=~"service-a|service-b"} | json | line_format "{{.service}}: {{.msg}}"
    ```
 
-### Correlate Traces and Logs
+### CorrelateDK for Service Invocation
 
-Traces include trace IDs that are automatically added to logs by OpenTelemetry. You can:
-
-1. Find a trace in Tempo
-2. Copy the trace ID
-3. Query Loki: `{service="service-a"} | json | trace_id="<trace-id>"`
-4. See all logs for that specific request
-
-## Key Patterns Demonstrated
-
-### 1. Dapr Service Invocation
-
-Service A calls Service B using Dapr's service invocation API:
+Service A uses the official Dapr SDK to call Service B:
 
 ```javascript
+const { DaprClient } = require('@dapr/dapr');
+
+const daprClient = new DaprClient({ 
+  daprHost: 'localhost', 
+  daprPort: '3500' 
+});
+
+// Invoke service-b
+const response = await daprClient.invoker.invoke(
+  'service-b',           // Target app ID
+  'api/process',         // Method name
+  'POSTAutomatic OpenTelemetry Integration
+
+Dapr sidecars automatically:
+- Inject trace context into service invocations
+- Create spans for all service-to-service calls
+- Export traces to Tempo via OTLP gRPC (configured in `config/dapr/config.yaml`)
+- Propagate trace context across the entire request chain
+
+Application code uses OpenTelemetry for custom spans:
+
+```javascript
+const { trace } = require('@opentelemetry/api');
+
+const tracer = trace.getTracer('service-a');
+const span = tracer.startSpan('operation-name');
+try {
+  // ... do work ...
+  span.setAttributes({ 'custom.attribute': 'value' });
+} finally {
+  span.end();
+}
+```
+
+**Dapr Configuration** (`config/dapr/config.yaml`):
+```yaml
+spec:
+  tracing:
+    samplingRate: "1"
+    otel:
+      endpointAddress: "tempo:4317"
+      isSecure: false
+      protocol: grpc
+```
 const serviceBUrl = `http://localhost:${daprPort}/v1.0/invoke/service-b/method/api/process`;
 const response = await axios.post(serviceBUrl, { message });
 ```
